@@ -1,0 +1,49 @@
+version: '3.8'
+
+services:
+  auth-service:
+    build: ./backend/auth-service
+    ports:
+      - "3001:3001"
+    environment:
+      - PORT=3001
+      - DATABASE_URL=postgresql://user:pass@postgres:5432/roatan_auth
+    depends_on:
+      - postgres
+      - redis
+
+  booking-service:
+    build: ./backend/booking-service
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql://user:pass@postgres:5432/roatan_bookings
+    depends_on:
+      - postgres
+      - redis
+
+  ecommerce-web:
+    build: ./frontend/ecommerce-web
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_AUTH_API=http://localhost:3001
+      - NEXT_PUBLIC_BOOKING_API=http://localhost:8000
+
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      - POSTGRES_USER=user
+      - POSTGRES_PASSWORD=pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+volumes:
+  postgres_data:
